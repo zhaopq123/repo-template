@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: 项目结构检查
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 必备文件检查
+        run: |
+          missing=0
+          for f in README.md LICENSE .gitignore; do
+            if [ ! -f "$f" ]; then echo "缺失: $f"; missing=1; fi
+          done
+          [ $missing -eq 0 ] && echo "必备文件齐全 ✓" || exit 1
+      - name: 目录结构
+        run: ls -la
+      - name: 密钥泄漏扫描
+        run: |
+          if grep -rEn 'sk-[A-Za-z0-9]{32,}|ghp_[A-Za-z0-9]{30,}|AKIA[0-9A-Z]{16}|BEGIN [A-Z ]*PRIVATE KEY' \
+               --include='*' --exclude-dir=.git . 2>/dev/null; then
+            echo "发现疑似密钥！"; exit 1
+          fi
+          echo "未发现密钥泄漏 ✓"
