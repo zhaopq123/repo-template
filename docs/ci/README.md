@@ -1,28 +1,19 @@
-# GitHub Actions CI 配置
+# CI 工作流
 
-```yaml
-name: CI
+工作流模板见 [`github-actions.yml`](github-actions.yml)（与 `.github/workflows/ci.yml` 保持同一份内容）。
 
-on:
-  push:
-    branches: [ main, master ]
-  pull_request:
-    branches: [ main, master ]
+## 启用方式
 
-jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: Structure check
-        run: ls -la
-```
+仓库里已经自带 `.github/workflows/ci.yml`，克隆/套用模板后无需再配置；如果新仓库没有该文件：
 
-## 使用方式
+1. 复制 `docs/ci/github-actions.yml` 到 `.github/workflows/ci.yml`
+2. 提交推送后 GitHub Actions 自动运行
 
-把上面的内容保存为 `.github/workflows/ci.yml` 即可生效。
+> 说明：`.github/workflows/` 下的文件在 GitHub 上受 `workflow` 权限保护，
+> 通过 API 修改时令牌需要 `workflow` scope；网页端新建/编辑不受此限制。
 
-> **注意**：GitHub 对 `.github/workflows/` 路径下的文件有权限要求
-> （token 需要 `workflow` scope，或直接在网页上创建）。
-> 这份文件放在 `docs/ci/github-actions.yml` 作为模板，
-> 需要时复制到 `.github/workflows/ci.yml`。
+## 模板包含的检查
+
+- 必备文件存在（README.md / LICENSE / .gitignore）
+- 密钥泄漏扫描（常见 token / 私钥头）
+- 目录结构打印，便于确认仓库布局

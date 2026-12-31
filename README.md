@@ -102,7 +102,6 @@ cp config.example.env .env
 
 [MIT](LICENSE)
 
-
 ## CI
 
 工作流模板见 [docs/ci/github-actions.yml](docs/ci/github-actions.yml)，
